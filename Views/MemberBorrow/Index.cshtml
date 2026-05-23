@@ -1,0 +1,48 @@
+@using LibraryManagementSystem.Models
+@{
+    ViewData["Title"] = "Borrow a Book";
+    var books = ViewBag.AvailableBooks as List<Book> ?? new List<Book>();
+    var maxBooks = ViewBag.MaxBooks is int value ? value : 5;
+    var loanDays = ViewBag.LoanDays is int days ? days : 14;
+    var activeBorrowCount = ViewBag.ActiveBorrowCount is int activeCount ? activeCount : 0;
+}
+
+<section class="card page-card form-card">
+    <h2>Borrow a Book</h2>
+    <p class="muted">Select an available book. You can keep up to @maxBooks books at the same time, and each borrowing lasts @loanDays days.</p>
+    <p class="record-count">Currently borrowed: @activeBorrowCount / @maxBooks</p>
+
+    @if (TempData["BorrowMessage"] != null)
+    {
+        <p class="@(TempData["BorrowMessage"]?.ToString()?.Contains("successfully") == true ? "success-message" : "error-message")">@TempData["BorrowMessage"]</p>
+    }
+
+    @if (activeBorrowCount >= maxBooks)
+    {
+        <p>You have reached the maximum number of active borrowings. Return a book before borrowing another one.</p>
+    }
+    else if (!books.Any())
+    {
+        <p>No books are available for borrowing at the moment.</p>
+    }
+    else
+    {
+        <form asp-action="Request" method="post">
+            @Html.AntiForgeryToken()
+
+            <label>Available Book</label>
+            <select name="bookId" required>
+                @foreach (var book in books)
+                {
+                    <option value="@book.BookId">@book.Title - ISBN: @book.ISBN</option>
+                }
+            </select>
+
+            <button class="btn btn-primary" type="submit">Borrow Book</button>
+        </form>
+    }
+
+    <div class="action-row mt-3">
+        <a class="btn btn-secondary" asp-controller="Reservation" asp-action="MyReservations">Reserve a Book Instead</a>
+    </div>
+</section>

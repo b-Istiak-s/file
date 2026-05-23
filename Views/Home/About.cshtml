@@ -1,0 +1,76 @@
+@model LibraryManagementSystem.Models.AboutPageViewModel
+
+@{
+    ViewData["Title"] = "About";
+    var aboutModel = Model ?? new LibraryManagementSystem.Models.AboutPageViewModel();
+    var profile = aboutModel.Profile ?? new LibraryManagementSystem.Models.LibraryProfile();
+    var rule = aboutModel.BorrowRule ?? new LibraryManagementSystem.Models.BorrowRule();
+}
+
+<section class="about-hero">
+    <div class="about-hero-copy">
+        <p class="hero-kicker">About The Library</p>
+        <h1>@(!string.IsNullOrWhiteSpace(profile.Name) ? profile.Name : "Our Library")</h1>
+        <p>This library experience brings catalog browsing, lending rules, reservations, and reader feedback into one place for members and librarians.</p>
+    </div>
+    <div class="about-hero-stats">
+        <div>
+            <span>Total Books</span>
+            <strong>@aboutModel.TotalBooks</strong>
+        </div>
+        <div>
+            <span>Active Members</span>
+            <strong>@aboutModel.ActiveMembers</strong>
+        </div>
+        <div>
+            <span>Books Out Now</span>
+            <strong>@aboutModel.ActiveBorrows</strong>
+        </div>
+    </div>
+</section>
+
+<section class="about-grid">
+    <article class="about-panel">
+        <h2>Visit Us</h2>
+        <p><strong>Location</strong></p>
+        <p>@(!string.IsNullOrWhiteSpace(profile.Location) ? profile.Location : "Not specified")</p>
+
+        <p><strong>Operating Hours</strong></p>
+        <p>@(!string.IsNullOrWhiteSpace(profile.OperatingHours) ? profile.OperatingHours : "Not specified")</p>
+
+        <p><strong>Contact</strong></p>
+        <p>@(!string.IsNullOrWhiteSpace(profile.ContactDetails) ? profile.ContactDetails : "Not specified")</p>
+    </article>
+
+    <article class="about-panel about-panel-accent">
+        <h2>Borrowing Rules</h2>
+        <div class="about-rule-list">
+            <div>
+                <span>Maximum books at one time</span>
+                <strong>@rule.MaxBooks</strong>
+            </div>
+            <div>
+                <span>Loan period</span>
+                <strong>@rule.LoanDays days</strong>
+            </div>
+            <div>
+                <span>Fine per late day</span>
+                <strong>@rule.FinePerDay.ToString("C")</strong>
+            </div>
+        </div>
+        <p class="muted">Reserved books are protected within the loan window, and members can only review books they have borrowed.</p>
+    </article>
+</section>
+
+<section class="about-story-card">
+    <div>
+        <h2>What This System Supports</h2>
+        <p>The platform is built to make everyday library activity easier for everyone involved. Members can browse books, borrow within policy limits, reserve titles ahead of time, and leave verified feedback. Librarians can manage stock, fines, activity, and public-facing library information from the admin area.</p>
+    </div>
+    <div class="about-story-points">
+        <span>Borrowing and return tracking</span>
+        <span>Reservation conflict protection</span>
+        <span>Public feedback display</span>
+        <span>Admin activity insights</span>
+    </div>
+</section>

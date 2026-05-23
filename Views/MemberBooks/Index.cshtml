@@ -1,0 +1,87 @@
+@model IEnumerable<LibraryManagementSystem.Models.Book>
+@{
+    ViewData["Title"] = "Browse Books";
+    var availability = ViewBag.Availability as string ?? "all";
+}
+
+<section class="card page-card">
+    <div class="page-heading-row">
+        <div>
+            <h2>Browse Books</h2>
+            <p class="muted">Search by ISBN and view both available and currently borrowed books. Available books can be borrowed; unavailable books can be reserved.</p>
+        </div>
+        <span class="record-count">@Model.Count() books</span>
+    </div>
+
+    @if (TempData["BorrowMessage"] != null)
+    {
+        <p class="success-message">@TempData["BorrowMessage"]</p>
+    }
+    @if (TempData["ReservationMessage"] != null)
+    {
+        <p class="success-message">@TempData["ReservationMessage"]</p>
+    }
+
+    <form asp-action="Index" method="get" class="search-row">
+        <input type="text" name="isbn" value="@ViewBag.SearchIsbn" placeholder="Search by ISBN only" />
+        <select name="availability">
+            <option value="all" selected="@(availability == "all")">All books</option>
+            <option value="available" selected="@(availability == "available")">Available only</option>
+            <option value="unavailable" selected="@(availability == "unavailable")">Unavailable only</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Search</button>
+        <a class="btn btn-secondary" asp-action="Index">Clear</a>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <p>No books found.</p>
+    }
+    else
+    {
+        <div class="book-grid">
+            @foreach (var book in Model)
+            {
+                <article class="book-card">
+                    <div class="book-image-wrap">
+                        @if (!string.IsNullOrWhiteSpace(book.CoverImagePath))
+                        {
+                            <img src="@book.CoverImagePath" alt="@book.Title cover" class="book-cover-img" onerror="this.onerror=null;this.src='/images/books/default.svg';" />
+                        }
+                        else
+                        {
+                            <div class="book-cover">@(book.Genre?.Name ?? "Book")</div>
+                        }
+                    </div>
+                    <h3>@book.Title</h3>
+                    <p><strong>Author:</strong> @(book.Author?.Name ?? "Unknown")</p>
+                    <p><strong>ISBN:</strong> @book.ISBN</p>
+                    <p><strong>Genre:</strong> @(book.Genre?.Name ?? "Unknown")</p>
+                    <p class="@(book.IsAvailable ? "status-available" : "status-unavailable")">@(book.IsAvailable ? "Available" : "Currently Borrowed")</p>
+                    <div class="action-row">
+                        <a class="btn btn-secondary" asp-controller="MemberBooks" asp-action="Details" asp-route-id="@book.BookId">View Details</a>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (book.IsAvailable)
+                            {
+                                <form asp-controller="MemberBorrow" asp-action="Request" method="post" class="inline-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="bookId" value="@book.BookId" />
+                                    <button class="btn btn-primary" type="submit">Borrow</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-controller="Reservation" asp-action="CreateForMember" method="post" class="inline-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="bookId" value="@book.BookId" />
+                                    <button class="btn btn-outline-primary" type="submit">Reserve</button>
+                                </form>
+                            }
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

@@ -1,0 +1,109 @@
+@{
+    ViewData["Title"] = "User Panel";
+}
+
+<section class="hero-card user-panel-hero">
+    <h1>Welcome, @ViewBag.FullName</h1>
+    <p>You are logged in to the Library Management System.</p>
+</section>
+
+<section class="card page-card user-info-card">
+    <h2>Logged-in User Details</h2>
+    <table class="data-table">
+        <tbody>
+            <tr>
+                <th>Full Name</th>
+                <td>@ViewBag.FullName</td>
+            </tr>
+            <tr>
+                <th>Email</th>
+                <td>@ViewBag.Email</td>
+            </tr>
+            <tr>
+                <th>Member ID</th>
+                <td>@ViewBag.MemberId</td>
+            </tr>
+            <tr>
+                <th>Role</th>
+                <td>@ViewBag.Roles</td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="card page-card">
+    <h2>Member Options</h2>
+    <div class="module-grid">
+        <div>
+            <h3>Browse Books</h3>
+            <p>Search and view available books in the library.</p>
+            <a class="btn btn-primary" asp-controller="MemberBooks" asp-action="Index">Browse Books</a>
+        </div>
+        <div>
+            <h3>Borrow Book</h3>
+            <p>Submit a borrowing request using your member information.</p>
+            <a class="btn btn-primary" asp-controller="MemberBorrow" asp-action="Index">Borrow a Book</a>
+        </div>
+        <div>
+            <h3>Borrow History</h3>
+            <p>View borrowing records submitted during this session.</p>
+            <a class="btn btn-primary" asp-controller="MemberBorrow" asp-action="History">View History</a>
+        </div>
+        <div>
+            <h3>Reserve Book</h3>
+            <p>Reserve an available book for a future borrowing window.</p>
+            <a class="btn btn-primary" asp-controller="Reservation" asp-action="MyReservations">Reserve a Book</a>
+        </div>
+        <div>
+            <h3>Feedback</h3>
+            <p>Submit feedback and rating for a book.</p>
+            <a class="btn btn-primary" asp-controller="Feedback" asp-action="Index">Give Feedback</a>
+        </div>
+    </div>
+</section>
+
+<section class="card page-card">
+    <h2>Your Feedback</h2>
+    @{ var feedbacks = ViewBag.UserFeedbacks as List<LibraryManagementSystem.Models.Feedback> ?? new List<LibraryManagementSystem.Models.Feedback>(); }
+    @if (!feedbacks.Any())
+    {
+        <p>You have not submitted any feedback yet.</p>
+    }
+    else
+    {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Rating</th>
+                    <th>Comment</th>
+                    <th>Admin Reply</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in feedbacks)
+                {
+                    <tr>
+                        <td>@f.Book?.Title</td>
+                        <td>@f.Rating</td>
+                        <td>@f.Comment</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(f.AdminReply))
+                            {
+                                <div>@f.AdminReply</div>
+                                @if (f.AdminReplyDate.HasValue)
+                                {
+                                    <small class="text-muted">@f.AdminReplyDate.Value.ToLocalTime().ToString("g")</small>
+                                }
+                            }
+                            else
+                            {
+                                <em>No reply yet</em>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>

@@ -1,0 +1,90 @@
+@model LibraryManagementSystem.Models.MemberReservationsViewModel
+
+@{
+    ViewData["Title"] = "Reserve a Book";
+}
+
+<section class="card page-card form-card">
+    <div class="page-heading-row">
+        <div>
+            <h2>Reserve a Book</h2>
+            <p class="muted">A reservation blocks the selected book for a @Model.LoanDays-day borrowing window starting on your chosen date.</p>
+        </div>
+        <span class="record-count">@Model.AvailableBooks.Count available books</span>
+    </div>
+
+    @if (TempData["ReservationMessage"] != null)
+    {
+        <p class="@(TempData["ReservationMessage"]?.ToString()?.Contains("saved") == true ? "success-message" : "error-message")">@TempData["ReservationMessage"]</p>
+    }
+
+    @if (!Model.AvailableBooks.Any())
+    {
+        <p>No books are currently available for reservation.</p>
+    }
+    else
+    {
+        <form asp-action="CreateForMember" method="post">
+            @Html.AntiForgeryToken()
+
+            <label>Available Book</label>
+            <select name="bookId" required>
+                <option value="">Select a book</option>
+                @foreach (var book in Model.AvailableBooks)
+                {
+                    <option value="@book.BookId" selected="@(Model.SelectedBookId == book.BookId)">
+                        @book.Title - @(book.Author?.Name ?? "Unknown")
+                    </option>
+                }
+            </select>
+
+            <label>Reservation Date</label>
+            <input type="date" name="reservationDate" value="@Model.ReservationDate.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+
+            <button class="btn btn-primary" type="submit">Reserve Book</button>
+        </form>
+    }
+</section>
+
+<section class="card page-card">
+    <h2>My Reservations</h2>
+
+    @if (!Model.Reservations.Any())
+    {
+        <p>You have not reserved any books yet.</p>
+    }
+    else
+    {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>ISBN</th>
+                    <th>Author</th>
+                    <th>Reserved From</th>
+                    <th>Reserved Until</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var reservation in Model.Reservations)
+                {
+                    <tr>
+                        <td>@reservation.Title</td>
+                        <td>@reservation.Isbn</td>
+                        <td>@reservation.AuthorName</td>
+                        <td>@reservation.ReservationDate.ToString("dd MMM yyyy")</td>
+                        <td>@reservation.ReservedUntilDate.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <form asp-action="Cancel" method="post" class="inline-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@reservation.ReservationId" />
+                                <button class="btn btn-danger" type="submit">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>

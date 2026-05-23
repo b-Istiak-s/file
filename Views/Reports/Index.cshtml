@@ -1,0 +1,117 @@
+@using LibraryManagementSystem.Models
+@{
+    ViewData["Title"] = "Reports";
+    var popularBooks = ViewBag.MostPopularBooks as List<PopularBookViewModel> ?? new List<PopularBookViewModel>();
+    var activeMembers = ViewBag.MostActiveMembers as List<ActiveUserViewModel> ?? new List<ActiveUserViewModel>();
+    var overdueBooks = ViewBag.OverdueBooks as List<BorrowTransaction> ?? new List<BorrowTransaction>();
+    var trends = ViewBag.BorrowingTrends as List<BorrowTrendViewModel> ?? new List<BorrowTrendViewModel>();
+}
+
+<section class="admin-page">
+    <div class="admin-page-card admin-surface">
+        <div class="admin-section-header">
+            <div>
+                <h1 class="admin-section-title">Library Activity Reports</h1>
+                <p class="admin-section-copy">Detailed report covering borrow trends, overdue books, active members, and popular books.</p>
+            </div>
+            <div class="admin-btn-group">
+                <a class="btn admin-btn btn-light" asp-controller="Reservation" asp-action="Index">Reservations</a>
+                <a class="btn admin-btn btn-secondary" asp-controller="Admin" asp-action="Index">Dashboard</a>
+            </div>
+        </div>
+
+        <div class="admin-summary-grid">
+            <div class="admin-summary-card"><span>Total Books</span><strong>@ViewBag.TotalBooks</strong></div>
+            <div class="admin-summary-card"><span>Available Books</span><strong>@ViewBag.AvailableBooks</strong></div>
+            <div class="admin-summary-card"><span>Currently Borrowed</span><strong>@ViewBag.Borrowed</strong></div>
+            <div class="admin-summary-card"><span>Overdue Books</span><strong>@ViewBag.Overdue</strong></div>
+            <div class="admin-summary-card"><span>Reservations</span><strong>@ViewBag.Reserved</strong></div>
+            <div class="admin-summary-card"><span>Members</span><strong>@ViewBag.MemberCount</strong></div>
+            <div class="admin-summary-card"><span>Unpaid Fines</span><strong>@ViewBag.UnpaidFines.ToString("C")</strong></div>
+        </div>
+
+        <div class="admin-report-grid">
+            <section class="admin-data-panel">
+                <h2 class="h4">Most Popular Books</h2>
+                @if (!popularBooks.Any())
+                {
+                    <p class="muted">No borrow history is available yet.</p>
+                }
+                else
+                {
+                    <table class="data-table admin-data-table">
+                        <thead><tr><th>Book</th><th>ISBN</th><th>Author</th><th>Borrow Count</th></tr></thead>
+                        <tbody>
+                        @foreach (var book in popularBooks)
+                        {
+                            <tr><td>@book.Title</td><td>@book.Isbn</td><td>@book.AuthorName</td><td>@book.BorrowCount</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </section>
+
+            <section class="admin-data-panel">
+                <h2 class="h4">Most Active Members</h2>
+                @if (!activeMembers.Any())
+                {
+                    <p class="muted">No member activity is available yet.</p>
+                }
+                else
+                {
+                    <table class="data-table admin-data-table">
+                        <thead><tr><th>Member</th><th>Email</th><th>Borrow Count</th></tr></thead>
+                        <tbody>
+                        @foreach (var member in activeMembers)
+                        {
+                            <tr><td>@member.MemberName</td><td>@member.Email</td><td>@member.BorrowCount</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </section>
+        </div>
+
+        <div class="admin-report-grid">
+            <section class="admin-data-panel">
+                <h2 class="h4">Borrowing Trends</h2>
+                @if (!trends.Any())
+                {
+                    <p class="muted">No trend data is available yet.</p>
+                }
+                else
+                {
+                    <table class="data-table admin-data-table">
+                        <thead><tr><th>Date</th><th>Borrowings</th></tr></thead>
+                        <tbody>
+                        @foreach (var item in trends)
+                        {
+                            <tr><td>@item.Date.ToString("dd MMM yyyy")</td><td>@item.Count</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </section>
+
+            <section class="admin-data-panel">
+                <h2 class="h4">Overdue Books</h2>
+                @if (!overdueBooks.Any())
+                {
+                    <p class="muted">No overdue books at the moment.</p>
+                }
+                else
+                {
+                    <table class="data-table admin-data-table">
+                        <thead><tr><th>Book</th><th>Due Date</th><th>Days Overdue</th></tr></thead>
+                        <tbody>
+                        @foreach (var item in overdueBooks)
+                        {
+                            <tr><td>@(item.Book?.Title ?? "Unknown")</td><td>@item.DueDate.ToString("dd MMM yyyy")</td><td>@((DateTime.Today - item.DueDate.Date).Days)</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </section>
+        </div>
+    </div>
+</section>

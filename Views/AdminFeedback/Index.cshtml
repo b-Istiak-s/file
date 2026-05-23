@@ -1,0 +1,74 @@
+@model IEnumerable<LibraryManagementSystem.Models.Feedback>
+@using LibraryManagementSystem.Models
+@{
+    ViewData["Title"] = "Feedback";
+    var users = ViewBag.Users as Dictionary<string, ApplicationUser> ?? new Dictionary<string, ApplicationUser>();
+}
+
+<section class="admin-page">
+    <div class="admin-page-card admin-surface">
+        <div class="admin-section-header">
+            <div>
+                <h1 class="admin-section-title">Feedback</h1>
+                <p class="admin-section-copy">Review book feedback submitted by members.</p>
+            </div>
+            <a class="btn admin-btn btn-light" asp-controller="Admin" asp-action="Index">Dashboard</a>
+        </div>
+
+        <div class="admin-data-panel">
+            <div class="table-scroll">
+                <table class="data-table admin-data-table">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>ISBN</th>
+                            <th>Author</th>
+                            <th>Genre</th>
+                            <th>Member</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Admin Reply</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var feedback in Model)
+                    {
+                        var user = users.ContainsKey(feedback.UserId) ? users[feedback.UserId] : null;
+                        <tr>
+                            <td>@feedback.Book?.Title</td>
+                            <td>@(feedback.Book?.ISBN ?? "-")</td>
+                            <td>@(feedback.Book?.Author?.Name ?? "Unknown")</td>
+                            <td>@(feedback.Book?.Genre?.Name ?? "Unknown")</td>
+                            <td>@(user?.FullName ?? user?.Email ?? feedback.UserId)</td>
+                            <td>@feedback.Rating</td>
+                            <td>@feedback.Comment</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(feedback.AdminReply))
+                                {
+                                    <div class="admin-reply">
+                                        <strong>Reply:</strong>
+                                        <div>@feedback.AdminReply</div>
+                                        @if (feedback.AdminReplyDate.HasValue)
+                                        {
+                                            <small class="text-muted">@feedback.AdminReplyDate.Value.ToLocalTime().ToString("g")</small>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <form asp-action="Reply" method="post">
+                                        <input type="hidden" name="id" value="@feedback.FeedbackId" />
+                                        <textarea name="adminReply" class="form-control" rows="2" placeholder="Write a reply..."></textarea>
+                                        <button type="submit" class="btn btn-sm btn-primary mt-1">Reply</button>
+                                        @Html.AntiForgeryToken()
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

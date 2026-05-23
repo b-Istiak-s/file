@@ -1,0 +1,193 @@
+@model LibraryManagementSystem.Models.HomePageViewModel
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero-card home-hero-card">
+    <div>
+        <p class="hero-kicker">KOI Digital Library</p>
+        <h1>Library Management System</h1>
+        <p>A complete online library platform for catalogue management, borrowing, reservations, fines, reports, and member feedback.</p>
+    </div>
+    <div class="hero-chip-stack">
+        <span class="record-count">@Model.TotalBooks Books</span>
+        <span class="record-count">@Model.AvailableCount Available</span>
+        <span class="record-count">@Model.BorrowedCount Borrowed</span>
+    </div>
+</section>
+
+<section class="card page-card">
+    <h2>Library Overview</h2>
+    <div class="module-grid">
+        <div><h3>Total Books</h3><p>@Model.TotalBooks</p></div>
+        <div><h3>Currently Available</h3><p>@Model.AvailableCount</p></div>
+        <div><h3>Currently Borrowed</h3><p>@Model.BorrowedCount</p></div>
+    </div>
+</section>
+
+<section class="card page-card">
+    <h2>New Arrivals</h2>
+    <div class="book-grid">
+        @foreach (var book in Model.NewArrivals)
+        {
+            <article class="book-card">
+                <div class="book-image-wrap">
+                    <img src="@(book.CoverImagePath ?? "/images/books/default.svg")" alt="@book.Title cover" class="book-cover-img" onerror="this.onerror=null;this.src='/images/books/default.svg';" />
+                </div>
+                <h3>@book.Title</h3>
+                <p><strong>Author:</strong> @(book.Author?.Name ?? "Unknown")</p>
+                <p><strong>ISBN:</strong> @book.ISBN</p>
+            </article>
+        }
+    </div>
+</section>
+
+<section class="card page-card">
+    <div class="page-heading-row">
+        <div>
+            <h2>Most Popular Books</h2>
+            <p class="muted">Popular titles are calculated from borrowing records.</p>
+        </div>
+        <span class="record-count">@Model.MostBorrowedBooks.Count popular picks</span>
+    </div>
+    @if (!Model.MostBorrowedBooks.Any())
+    {
+        <p>No borrowing data is available yet.</p>
+    }
+    else
+    {
+        <div class="book-grid">
+            @foreach (var book in Model.MostBorrowedBooks.Take(4))
+            {
+                <article class="book-card popular-book-card">
+                    <div class="book-image-wrap">
+                        <img src="@(book.CoverImagePath ?? "/images/books/default.svg")" alt="@book.Title cover" class="book-cover-img" onerror="this.onerror=null;this.src='/images/books/default.svg';" />
+                    </div>
+                    <h3>@book.Title</h3>
+                    <p><strong>Author:</strong> @book.AuthorName</p>
+                    <p><strong>ISBN:</strong> @book.Isbn</p>
+                    <p class="status-available">Borrowed @book.BorrowCount times</p>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<section class="card page-card">
+    <div class="page-heading-row">
+        <div>
+            <h2>Trending Books</h2>
+            <p class="muted">Trending books highlight the most borrowed titles in the current demo data.</p>
+        </div>
+    </div>
+    @if (!Model.TrendingBooks.Any())
+    {
+        <p>No trending data is available yet.</p>
+    }
+    else
+    {
+        <div class="module-grid">
+            @foreach (var book in Model.TrendingBooks)
+            {
+                <div>
+                    <h3>@book.Title</h3>
+                    <p>@book.AuthorName</p>
+                    <p class="status-available">@book.BorrowCount borrowings</p>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<section class="card page-card">
+    <h2>Currently Available Books</h2>
+    <div class="book-grid">
+        @foreach (var book in Model.AvailableBooks)
+        {
+            <article class="book-card">
+                <h3>@book.Title</h3>
+                <p><strong>Author:</strong> @(book.Author?.Name ?? "Unknown")</p>
+                <p><strong>ISBN:</strong> @book.ISBN</p>
+                <p class="status-available">Available</p>
+            </article>
+        }
+    </div>
+    <a class="btn btn-primary" asp-controller="MemberBooks" asp-action="Index">Browse all books</a>
+</section>
+
+<section class="card page-card">
+    <h2>Most Active Members</h2>
+    @if (!Model.MostActiveMembers.Any())
+    {
+        <p>No member activity is available yet.</p>
+    }
+    else
+    {
+        <table class="data-table">
+            <thead><tr><th>Member</th><th>Email</th><th>Borrow Count</th></tr></thead>
+            <tbody>
+            @foreach (var member in Model.MostActiveMembers)
+            {
+                <tr><td>@member.MemberName</td><td>@member.Email</td><td>@member.BorrowCount</td></tr>
+            }
+            </tbody>
+        </table>
+    }
+</section>
+
+<section class="card page-card">
+    <div class="page-heading-row">
+        <div>
+            <h2>Reader Feedback</h2>
+            <p class="muted">Members can leave feedback only for books they have borrowed.</p>
+        </div>
+        <span class="record-count">@Model.FeedbackEntries.Count reviews</span>
+    </div>
+    @if (!Model.FeedbackEntries.Any())
+    {
+        <p>No feedback has been shared yet.</p>
+    }
+    else
+    {
+        <div class="feedback-wall">
+            @foreach (var feedback in Model.FeedbackEntries)
+            {
+                <article class="feedback-card">
+                    <div class="feedback-card-top">
+                        <div><h3>@feedback.BookTitle</h3><p class="muted">By @feedback.MemberName</p></div>
+                        <span class="feedback-rating">@feedback.Rating / 5</span>
+                    </div>
+                    <p>@(!string.IsNullOrWhiteSpace(feedback.Comment) ? feedback.Comment : "No written comment was provided.")</p>
+                    @if (!string.IsNullOrWhiteSpace(feedback.AdminReply))
+                    {
+                        <div class="feedback-reply"><strong>Library Reply</strong><p>@feedback.AdminReply</p></div>
+                    }
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<section class="card page-card">
+    <h2>Group Members and Work Division</h2>
+    <table class="data-table">
+        <thead><tr><th>No.</th><th>Name</th><th>Student ID</th><th>Main Responsibility</th></tr></thead>
+        <tbody>
+            <tr><td>1</td><td>Momo Bhuiyan</td><td>20032613</td><td>Database, ERD, models, DbContext and migrations</td></tr>
+            <tr><td>2</td><td>Amit Kumar Das</td><td>20033129</td><td>Login, registration, roles and security</td></tr>
+            <tr><td>3</td><td>Salman</td><td>20030288</td><td>Admin and librarian module</td></tr>
+            <tr><td>4</td><td>Juboraj Mohaldar</td><td>20032885</td><td>Member pages and frontend design</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="card page-card">
+    <h2>System Modules</h2>
+    <div class="module-grid">
+        <div><h3>Database and Models</h3><p>Stores books, authors, genres, borrow records, reservations, fines, feedback, library profile and borrowing rules.</p></div>
+        <div><h3>Login and Security</h3><p>Supports registration, login, logout, roles and protected admin pages.</p></div>
+        <div><h3>Admin Module</h3><p>Allows librarians to manage books, borrowings, reservations, fines, reports and library profile.</p></div>
+        <div><h3>Member Module</h3><p>Allows members to browse, borrow, reserve, renew, view history and provide feedback.</p></div>
+    </div>
+</section>
